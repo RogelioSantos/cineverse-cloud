@@ -1,0 +1,20 @@
+# MongoDB local data / logs
+data/
+*.log
+
+# BaseX local
+basex/
+repo/
+data/
+*.bxs
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+__pycache__/
+node_modules/
+
+# Keep evidence/ scripts committed; ignore raw temp dumps
+/tmp/
