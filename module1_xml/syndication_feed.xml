@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Cineverse Cloud - Feed de sindicación de catálogo (Módulo 1)
+  Archivo: syndication_feed.xml
+  Contiene 6 películas de distribuidoras DISTINTAS con esquema heterogéneo
+  (campos embebidos, atributos, arreglos) para demostrar XPath y XQuery FLWOR.
+-->
+<syndication_feed version="1.0" generated="2026-12-06">
+
+  <movie id="CV-4K-001" distributor="NovaFilm Syndication">
+    <title>Aurora en el Vacío</title>
+    <release_year>2024</release_year>
+    <genre>Sci-Fi</genre>
+    <genre>Action</genre>
+    <critic_rating>8.4</critic_rating>
+    <director name="Elena Voss" award="true"/>
+    <specs resolution="4K-HDR">
+      <audio track="en-US" channels="5.1" codec="Dolby Atmos"/>
+      <audio track="es-MX" channels="5.1" codec="Dolby Digital"/>
+      <subtitle track="es-MX" forced="true"/>
+    </specs>
+    <runtime_min>138</runtime_min>
+    <cast>
+      <member name="Liam Cruz" role="lead" award="true"/>
+      <member name="Mara Kin" role="supporting" award="false"/>
+      <member name="Tomas Ruiz" role="supporting" award="true"/>
+    </cast>
+  </movie>
+
+  <movie id="CV-4K-002" distributor="Aperture Media">
+    <title>Código Neón</title>
+    <release_year>2019</release_year>
+    <genre>Sci-Fi</genre>
+    <genre>Thriller</genre>
+    <critic_rating>7.8</critic_rating>
+    <director name="Marcus Reyes" award="true"/>
+    <specs resolution="4K-HDR">
+      <audio track="en-US" channels="5.1" codec="DTS"/>
+      <audio track="es-MX" channels="2.0" codec="AAC"/>
+    </specs>
+    <runtime_min>151</runtime_min>
+    <cast>
+      <member name="Aisha Navarro" role="lead" award="false"/>
+      <member name="Jonas Reed" role="supporting" award="true"/>
+    </cast>
+  </movie>
+
+  <movie id="CV-HD-003" distributor="Solstice Films">
+    <title>Sabor de la Costa</title>
+    <release_year>2021</release_year>
+    <genre>Drama</genre>
+    <critic_rating>7.9</critic_rating>
+    <director name="Ana Luna" award="false"/>
+    <specs resolution="1080p">
+      <audio track="en-US" channels="2.0" codec="AAC"/>
+      <audio track="es-MX" channels="2.0" codec="AAC"/>
+    </specs>
+    <runtime_min>102</runtime_min>
+    <cast>
+      <member name="Rosa Díaz" role="lead" award="true"/>
+    </cast>
+  </movie>
+
+  <movie id="CV-4K-004" distributor="Helix Entertainment">
+    <title>Gravedad Roja</title>
+    <release_year>2016</release_year>
+    <genre>Sci-Fi</genre>
+    <critic_rating>8.7</critic_rating>
+    <director name="Diego Marín" award="true"/>
+    <specs resolution="4K-HDR">
+      <audio track="en-US" channels="5.1" codec="Dolby Atmos"/>
+    </specs>
+    <runtime_min>144</runtime_min>
+    <cast>
+      <member name="Karim Sato" role="lead" award="false"/>
+      <member name="Priya Nair" role="supporting" award="true"/>
+    </cast>
+  </movie>
+
+  <movie id="CV-4K-005" distributor="Northline Media">
+    <title>Estación Norte</title>
+    <release_year>2025</release_year>
+    <genre>Sci-Fi</genre>
+    <genre>Drama</genre>
+    <critic_rating>6.9</critic_rating>
+    <director name="Sofía Cárdenas" award="true"/>
+    <specs resolution="4K-HDR">
+      <audio track="en-US" channels="5.1" codec="Dolby Digital"/>
+      <audio track="es-MX" channels="5.1" codec="Dolby Digital"/>
+    </specs>
+    <runtime_min>128</runtime_min>
+    <cast>
+      <member name="Mateo Sol" role="lead" award="false"/>
+    </cast>
+  </movie>
+
+  <movie id="CV-HD-006" distributor="Railwave Studios">
+    <title>El Último Tren</title>
+    <release_year>2023</release_year>
+    <genre>Drama</genre>
+    <genre>Thriller</genre>
+    <critic_rating>7.6</critic_rating>
+    <director name="Tomás Vega" award="false"/>
+    <specs resolution="4K-HDR">
+      <audio track="en-US" channels="5.1" codec="DTS"/>
+      <audio track="es-MX" channels="2.0" codec="AAC"/>
+      <audio track="en-CA" channels="2.0" codec="AAC"/>
+    </specs>
+    <runtime_min>119</runtime_min>
+    <cast>
+      <member name="June Park" role="lead" award="false"/>
+      <member name="Caleb Ford" role="supporting" award="false"/>
+    </cast>
+  </movie>
+
+</syndication_feed>

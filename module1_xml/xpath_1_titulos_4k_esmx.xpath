@@ -1,0 +1,7 @@
+(: XPath 1 - Obtener títulos en resolución 4K-HDR con pista de audio es-MX
+   Sobre syndication_feed.xml (sin namespace).
+   Con BaseX:
+     basex -i syndication_feed.xml xpath_1_titulos_4k_esmx.xpath
+:)
+
+//movie[specs[@resolution = '4K-HDR' and audio[@track = 'es-MX']]]/title

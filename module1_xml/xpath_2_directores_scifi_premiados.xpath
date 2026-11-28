@@ -1,0 +1,7 @@
+(: XPath 2 - Extraer directores con atributo de premio en películas de género Sci-Fi
+   Devuelve el atributo @name de cada director premiado en películas Sci-Fi.
+   Con BaseX:
+     basex -i syndication_feed.xml xpath_2_directores_scifi_premiados.xpath
+:)
+
+//movie[genre = 'Sci-Fi']/director[@award = 'true']/@name
