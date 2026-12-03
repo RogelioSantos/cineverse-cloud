@@ -1,0 +1,137 @@
+cineverse_db> | | | | | | | | | 
+cineverse_db> 
+cineverse_db> 
+cineverse_db> 
+cineverse_db> 
+cineverse_db> 
+cineverse_db> 
+cineverse_db> 
+cineverse_db> 
+cineverse_db> --- explain(executionStats) ANTES del índice (esperado COLLSCAN) ---
+
+cineverse_db> | | | | | | | | | {
+  queryPlanner_winningPlan_stage: 'COLLSCAN',
+  executionStats: {
+    nReturned: 6,
+    totalDocsExamined: 10,
+    totalKeysExamined: 0,
+    executionTimeMillis: 0
+  },
+  full: {
+    explainVersion: '1',
+    queryPlanner: {
+      namespace: 'cineverse_db.media_catalog',
+      parsedQuery: {
+        '$and': [
+          {
+            genre: {
+              '$eq': 'Sci-Fi'
+            }
+          },
+          {
+            'specs.resolution': {
+              '$eq': '4K-HDR'
+            }
+          }
+        ]
+      },
+      indexFilterSet: false,
+      queryHash: '2A41EE44',
+      planCacheShapeHash: '2A41EE44',
+      planCacheKey: 'FA5EC43E',
+      optimizationTimeMillis: 0,
+      maxIndexedOrSolutionsReached: false,
+      maxIndexedAndSolutionsReached: false,
+      maxScansToExplodeReached: false,
+      prunedSimilarIndexes: false,
+      winningPlan: {
+        isCached: false,
+        stage: 'COLLSCAN',
+        filter: {
+          '$and': [
+            {
+              genre: {
+                '$eq': 'Sci-Fi'
+              }
+            },
+            {
+              'specs.resolution': {
+                '$eq': '4K-HDR'
+              }
+            }
+          ]
+        },
+        nss: 'cineverse_db.media_catalog',
+        direction: 'forward'
+      },
+      rejectedPlans: []
+    },
+    executionStats: {
+      executionSuccess: true,
+      nReturned: 6,
+      executionTimeMillis: 0,
+      totalKeysExamined: 0,
+      totalDocsExamined: 10,
+      executionStages: {
+        isCached: false,
+        stage: 'COLLSCAN',
+        filter: {
+          '$and': [
+            {
+              genre: {
+                '$eq': 'Sci-Fi'
+              }
+            },
+            {
+              'specs.resolution': {
+                '$eq': '4K-HDR'
+              }
+            }
+          ]
+        },
+        nReturned: 6,
+        executionTimeMillisEstimate: 0,
+        works: 11,
+        advanced: 6,
+        needTime: 4,
+        needYield: 0,
+        saveState: 0,
+        restoreState: 0,
+        isEOF: 1,
+        nss: 'cineverse_db.media_catalog',
+        direction: 'forward',
+        docsExamined: 10
+      }
+    },
+    queryShapeHash: '8249219378911CE08BA486EF9A2A570561A3644619246EA43138A2E3B1F01CE0',
+    command: {
+      find: 'media_catalog',
+      filter: {
+        genre: 'Sci-Fi',
+        'specs.resolution': '4K-HDR'
+      },
+      '$db': 'cineverse_db'
+    },
+    serverInfo: {
+      host: 'matebook',
+      port: 27017,
+      version: '8.3.9',
+      gitVersion: 'bda20363f116669470fd2e5a2cb7748548747ddb'
+    },
+    serverParameters: {
+      internalQueryFacetBufferSizeBytes: 104857600,
+      internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+      internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+      internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+      internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+      internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+      internalQueryProhibitBlockingMergeOnMongoS: 0,
+      internalQueryMaxAddToSetBytes: 104857600,
+      internalQueryFrameworkControl: 'trySbeRestricted',
+      internalQueryPlannerIgnoreIndexWithCollationForRegex: 1
+    },
+    ok: 1
+  }
+}
+
+cineverse_db> 
