@@ -1,67 +1,142 @@
-# Cineverse Cloud — Proyecto Integrador (BD No Relacionales)
+# Cineverse Cloud
 
-Persistencia políglota NoSQL para streaming multimedia + grafo social.
+**Proyecto Integrador — Bases de Datos No Relacionales**
 
-> **Este repositorio contiene tu parte (Semana 1: Módulos 1 y 2).** El equipo agrega en Semana 2 los Módulos 3–5.
+Persistencia políglota NoSQL para una plataforma de streaming multimedia y grafo social. Un sistema monolítico relacional se reemplaza por una arquitectura que resuelve cuatro problemas con el motor adecuado:
 
-## Estructura
+1. **Ingesta semiestructurada:** metadatos de películas en **XML heterogéneo**.
+2. **Latencia de catálogo / telemetría:** modelo de **documentos embebidos** en MongoDB.
+3. **Recomendaciones sociales:** grafo de propiedades en **Neo4j**.
+4. **Escalabilidad horizontal:** **Sharding**, **Replica Sets** y análisis **CAP**.
+
+**Equipo:** Rogelio Rojas Santos · Diana Elisa Santos Cobaxin  ·  **Curso:** Bases de Datos No Relacionales  ·  **Caso:** *Cineverse Cloud*
+
+---
+
+## Estructura del repositorio
 
 ```
 cineverse-cloud/
-├── module1_xml/                # Módulo 1: XML semiestructurado, XPath, XQuery FLWOR
-│   ├── syndication_feed.xml
+├── module1_xml/                 # Módulo 1 — XML semiestructurado, XPath, XQuery FLWOR
+│   ├── syndication_feed.xml     #   feed de sindicación (películas, distribuidoras)
 │   ├── xpath_1_titulos_4k_esmx.xpath
 │   ├── xpath_2_directores_scifi_premiados.xpath
-│   ├── flwor_export_mongo.xq
+│   ├── flwor_export_mongo.xq    #   XQuery FLWOR -> salida limpia para MongoDB
 │   └── README.md
-├── module2_mongodb/            # Módulo 2: MongoDB cineverse_db, MQL, Aggregation, Índices
-│   ├── seed_cineverse_db.js
-│   ├── operations/
-│   │   ├── elemMatch_query.js
-│   │   └── push_each_slice_last5_searches.js
-│   ├── aggregations/
-│   │   ├── top5_minutes_watched.js
-│   │   └── count_avg_rating_per_genre.js
-│   ├── indexing/
-│   │   ├── create_compound_index.js
-│   │   ├── explain_colscan_before.js
-│   │   └── explain_ixscan_after.js
+├── module2_mongodb/             # Módulo 2 — MongoDB (cineverse_db), MQL, Aggregation, índices
+│   ├── seed_cineverse_db.js     #   users / media_catalog / playback_sessions (≥10 docs)
+│   ├── operations/              #   $elemMatch, $push+$each+$slice
+│   ├── aggregations/            #   Top 5 ($lookup), conteo + promedio por género ($unwind)
+│   ├── indexing/                #   índice compuesto + explain('executionStats')
 │   └── README.md
-├── module3_neo4j/              # (compañera) Neo4j, Cypher, PROFILE
-├── module4_scalability/        # (compañera) Sharding, Replica Set, CAP
-├── module5_integration/        # (equipo) Script integrador XML→Mongo→Neo4j + demo
-└── evidence/                   # salidas explain('executionStats'), PROFILE, logs
+├── module3_neo4j/               # Módulo 3 — Neo4j, Cypher, PROFILE
+├── module4_scalability/         # Módulo 4 — Shard Key, Replica Set, Matriz CAP
+├── module5_integration/         # Módulo 5 — script integrador XML→Mongo→Neo4j + demo
+├── evidence/                    # salidas explain('executionStats'), PROFILE, logs de ejecución
+└── README.md
 ```
 
 ## Requisitos
 
-- **Módulo 1:** motor XQuery (BaseX recomendado; Saxon-HE). XPath 1.0/3.1.
-- **Módulo 2:** MongoDB Community local o Atlas + mongosh.
-- **Módulo 3:** Neo4j Desktop o AuraDB (compañera).
-- **Módulo 5:** Python 3 o Node.js (equipo).
+| Módulo | Herramienta |
+|---|---|
+| 1 — XML / XPath / XQuery | motor XQuery (**BaseX** recomendado; Saxon-HE). XPath 1.0/3.1 |
+| 2 — MongoDB | MongoDB Community local o Atlas + `mongosh` |
+| 3 — Neo4j | Neo4j Desktop o AuraDB |
+| 5 — Integración | Python 3 o Node.js |
 
-## Ejecución rápida (tu parte)
+**BaseX:** `basex` debe estar en `PATH`. En fish: `fish_add_path ~/basex/basex/bin`. BaseX se instala con el paquete oficial o desde https://basex.org.
+
+**MongoDB:** `mongosh` disponible. Conexión local por defecto `mongodb://localhost:27017`.
+
+## Instalación
 
 ```bash
-# Módulo 1 (BaseX)
+git clone https://github.com/RogelioSantos/cineverse-cloud.git
+cd cineverse-cloud
+```
+
+No hay dependencias compiladas para los módulos 1–4; los scripts se ejecutan directamente con las herramientas anteriores. Para el Módulo 5 (Python), crear un entorno virtual e instalar el driver:
+
+```bash
+cd module5_integration
+python -m venv .venv
+source .venv/bin/activate
+pip install pymongo neo4j        # si el script usa Python
+# o, con Node.js: npm install mongodb neo4j-driver
+```
+
+## Ejecución
+
+### Módulo 1 — XML / XPath / XQuery (BaseX)
+
+```bash
 cd module1_xml
+
+# XPath 1: títulos en 4K-HDR con pista de audio es-MX
+basex -i syndication_feed.xml xpath_1_titulos_4k_esmx.xpath
+
+# XPath 2: directores con premio en películas Sci-Fi
+basex -i syndication_feed.xml xpath_2_directores_scifi_premiados.xpath
+
+# XQuery FLWOR: critic_rating > 7.5, orden año descendente, salida limpia para MongoDB
 basex -i syndication_feed.xml flwor_export_mongo.xq
 
-# Módulo 2 (mongosh)
-mongosh "mongodb://localhost:27017" < module2_mongodb/seed_cineverse_db.js
-mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/aggregations/top5_minutes_watched.js
+# Guardar salida:
+basex -i syndication_feed.xml -o movies_export.xml flwor_export_mongo.xq
 ```
 
-## Entrega
-
-- Scripts XML, MQL, Cypher y de integración organizados + instrucciones claras.
-- Justificación de diseño: embebido vs referencia; elección de Shard Key.
-- Evidencia: `explain('executionStats')` (COLLSCAN→IXSCAN), `PROFILE`, ejecución del script integrador.
-
-## Reproducibilidad Git
+### Módulo 2 — MongoDB
 
 ```bash
-git init
-git add .
-git commit -m "Cineverse Cloud - Módulos 1 y 2 (Semana 1)"
+# Seed reproducible de cineverse_db
+mongosh "mongodb://localhost:27017" < module2_mongodb/seed_cineverse_db.js
+
+# Operaciones MQL
+mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/operations/elemMatch_query.js
+mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/operations/push_each_slice_last5_searches.js
+
+# Aggregation Framework
+mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/aggregations/top5_minutes_watched.js
+mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/aggregations/count_avg_rating_per_genre.js
+
+# Índice + evidencia explain('executionStats')  (COLLSCAN -> IXSCAN)
+mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/indexing/explain_colscan_before.js
+mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/indexing/create_compound_index.js
+mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/indexing/explain_ixscan_after.js
 ```
+
+### Módulo 3 — Neo4j (`module3_neo4j/`)
+
+```bash
+# Ejecutar el script DDL/DML reproducible con CONSTRAINT + MERGE
+cypher-shell -u neo4j -p <password> -f module3_neo4j/load_cineverse_graph.cypher
+# o cargar desde Neo4j Browser / Neo4j Desktop
+```
+
+### Módulo 4 — Escalabilidad (`module4_scalability/`)
+
+Análisis técnico (no requiere clúster físico): selección de Shard Key, diagrama de Replica Set de 3 nodos y Matriz CAP. Ver los documentos dentro de `module4_scalability/`.
+
+### Módulo 5 — Integración (`module5_integration/`)
+
+```bash
+# Flujo end-to-end: lee película del XML -> inserta en MongoDB ->
+# crea nodo + relación en Neo4j -> ejecuta consulta de recomendación social
+python module5_integration/integrate_cineverse.py
+# o: node module5_integration/integrate_cineverse.js
+```
+
+## Justificación de diseño
+
+- **Embebido vs referencia (MongoDB):** `cast` (reparto) y `specs` (especificaciones técnicas) se **embeben** en `media_catalog` porque se leen junto a la película, son acotados y no cambian de dueño. `playback_sessions` es voluminosa y crece sin límite; **referencia** `user_id`/`movie_id` y se une con `$lookup`. `searches` (últimas 5) se embebe en `users`.
+- **Shard Key (Módulo 4):** comparativa de clave monótona por fecha/ID vs clave compuesta zonal `{ country: 1, user_id: 'hashed' }`. Ver `module4_scalability/`.
+- **CAP:** Catálogo/Streaming (AP / BASE) vs Facturación/Licencias (CP / ACID). Ver `module4_scalability/`.
+
+## Evidencia de ejecución
+
+En `evidence/` (reproducible):
+
+- salidas de **`explain('executionStats')`**: `explain_colscan.json` (COLLSCAN) y `explain_ixscan.json` (IXSCAN) tras crear el índice compuesto `{ genre:1, 'specs.resolution':1 }`.
+- **`PROFILE`** de Cypher (Módulo 3).
+- logs de ejecución del script integrador (Módulo 5).
