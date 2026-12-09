@@ -2,16 +2,14 @@
 
 **Proyecto Integrador — Bases de Datos No Relacionales**
 
+**Equipo:** Rogelio Rojas Santos · Diana Elisa Santos Cobaxin
+
 Persistencia políglota NoSQL para una plataforma de streaming multimedia y grafo social. Un sistema monolítico relacional se reemplaza por una arquitectura que resuelve cuatro problemas con el motor adecuado:
 
-1. **Ingesta semiestructurada:** metadatos de películas en **XML heterogéneo**.
-2. **Latencia de catálogo / telemetría:** modelo de **documentos embebidos** en MongoDB.
-3. **Recomendaciones sociales:** grafo de propiedades en **Neo4j**.
-4. **Escalabilidad horizontal:** **Sharding**, **Replica Sets** y análisis **CAP**.
-
-**Equipo:** Rogelio Rojas Santos · Diana Elisa Santos Cobaxin  ·  **Curso:** Bases de Datos No Relacionales  ·  **Caso:** *Cineverse Cloud*
-
----
+1. **Ingesta semiestructurada:** metadatos de películas en XML heterogéneo.
+2. **Latencia de catálogo / telemetría:** modelo de documentos embebidos en MongoDB.
+3. **Recomendaciones sociales:** grafo de propiedades en Neo4j.
+4. **Escalabilidad horizontal:** Sharding, Replica Sets y análisis CAP.
 
 ## Estructura del repositorio
 
@@ -40,12 +38,12 @@ cineverse-cloud/
 
 | Módulo | Herramienta |
 |---|---|
-| 1 — XML / XPath / XQuery | motor XQuery (**BaseX** recomendado; Saxon-HE). XPath 1.0/3.1 |
+| 1 — XML / XPath / XQuery | motor XQuery (BaseX recomendado; Saxon-HE). XPath 1.0/3.1 |
 | 2 — MongoDB | MongoDB Community local o Atlas + `mongosh` |
 | 3 — Neo4j | Neo4j Desktop o AuraDB |
-| 5 — Integración | Python 3 o Node.js |
+| 5 — Integración | Python 3 (`pymongo` y `neo4j`) |
 
-**BaseX:** `basex` debe estar en `PATH`. En fish: `fish_add_path ~/basex/basex/bin`. BaseX se instala con el paquete oficial o desde https://basex.org.
+**BaseX:** `basex` debe estar en PATH. En fish: `fish_add_path ~/basex/basex/bin`. BaseX se instala con el paquete oficial o desde https://basex.org.
 
 **MongoDB:** `mongosh` disponible. Conexión local por defecto `mongodb://localhost:27017`.
 
@@ -56,14 +54,13 @@ git clone https://github.com/RogelioSantos/cineverse-cloud.git
 cd cineverse-cloud
 ```
 
-No hay dependencias compiladas para los módulos 1–4; los scripts se ejecutan directamente con las herramientas anteriores. Para el Módulo 5 (Python), crear un entorno virtual e instalar el driver:
+No hay dependencias compiladas para los módulos 1–4; los scripts se ejecutan directamente con las herramientas anteriores. Para el Módulo 5 (Python), se necesita crear un entorno virtual e instalar los drivers:
 
 ```bash
 cd module5_integration
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install pymongo neo4j        # si el script usa Python
-# o, con Node.js: npm install mongodb neo4j-driver
+pip install pymongo neo4j
 ```
 
 ## Ejecución
@@ -112,31 +109,36 @@ mongosh "mongodb://localhost:27017/cineverse_db" < module2_mongodb/indexing/expl
 # Ejecutar el script DDL/DML reproducible con CONSTRAINT + MERGE
 cypher-shell -u neo4j -p <password> -f module3_neo4j/load_cineverse_graph.cypher
 # o cargar desde Neo4j Browser / Neo4j Desktop
+
+# Consultas (recomendación social, camino mínimo) y PROFILE:
+# ejecutar cada consulta de queries_cineverse_graph.cypher por separado en Neo4j Desktop (Query)
 ```
 
 ### Módulo 4 — Escalabilidad (`module4_scalability/`)
 
-Análisis técnico (no requiere clúster físico): selección de Shard Key, diagrama de Replica Set de 3 nodos y Matriz CAP. Ver los documentos dentro de `module4_scalability/`.
+Análisis técnico (no requiere clúster físico): selección de Shard Key, diagrama de Replica Set de 3 nodos y Matriz CAP. Ver `module4_scalability/analisis_cap.md`.
 
 ### Módulo 5 — Integración (`module5_integration/`)
 
 ```bash
+# Requisitos previos: MongoDB corriendo con el seed del Módulo 2 y el grafo del Módulo 3 cargado en Neo4j.
 # Flujo end-to-end: lee película del XML -> inserta en MongoDB ->
 # crea nodo + relación en Neo4j -> ejecuta consulta de recomendación social
+source module5_integration/.venv/bin/activate
 python module5_integration/integrate_cineverse.py
-# o: node module5_integration/integrate_cineverse.js
+# El script pide la contraseña de Neo4j por teclado.
 ```
 
 ## Justificación de diseño
 
-- **Embebido vs referencia (MongoDB):** `cast` (reparto) y `specs` (especificaciones técnicas) se **embeben** en `media_catalog` porque se leen junto a la película, son acotados y no cambian de dueño. `playback_sessions` es voluminosa y crece sin límite; **referencia** `user_id`/`movie_id` y se une con `$lookup`. `searches` (últimas 5) se embebe en `users`.
+- **Embebido vs referencia (MongoDB):** `cast` (reparto) y `specs` (especificaciones técnicas) se embeben en `media_catalog` porque se leen junto a la película, son acotados y no cambian de dueño. `playback_sessions` es voluminosa y crece sin límite; referencia `user_id`/`movie_id` y se une con `$lookup`. `searches` (últimas 5) se embebe en `users`.
 - **Shard Key (Módulo 4):** comparativa de clave monótona por fecha/ID vs clave compuesta zonal `{ country: 1, user_id: 'hashed' }`. Ver `module4_scalability/`.
 - **CAP:** Catálogo/Streaming (AP / BASE) vs Facturación/Licencias (CP / ACID). Ver `module4_scalability/`.
 
 ## Evidencia de ejecución
 
-En `evidence/` (reproducible):
+En `evidence/`:
 
-- salidas de **`explain('executionStats')`**: `explain_colscan.json` (COLLSCAN) y `explain_ixscan.json` (IXSCAN) tras crear el índice compuesto `{ genre:1, 'specs.resolution':1 }`.
-- **`PROFILE`** de Cypher (Módulo 3).
-- logs de ejecución del script integrador (Módulo 5).
+- Salidas de `explain('executionStats')`: `explain_colscan.json` (COLLSCAN) y `explain_ixscan.json` (IXSCAN) tras crear el índice compuesto `{ genre:1, 'specs.resolution':1 }`.
+- `neo4j_profile.txt` y `neo4j_profile.png`: PROFILE de la recomendación social (Módulo 3), junto con las capturas `neo4j_conteo.png`, `neo4j_recomendacion_social.png` y `neo4j_camino_minimo.png`.
+- `modulo5_ejecucion.png`: captura de la ejecución del script integrador (Módulo 5).
